@@ -19,7 +19,7 @@ _deb_install_dependencies() {
     sudo DEBIAN_FRONTEND=noninteractive apt-get install -y "linux-headers-${_kver}"
   done
 
-  sudo DEBIAN_FRONTEND=noninteractive apt-get install -y dkms build-essential gcc-multilib dwarves libarchive-tools patchelf libglvnd-dev libvulkan-dev curl pciutils mokutil
+  sudo DEBIAN_FRONTEND=noninteractive apt-get install -y dkms build-essential gcc-multilib dwarves libarchive-tools patchelf libglvnd-dev libvulkan-dev curl pciutils
 }
 
 _deb_install_build_tools() {

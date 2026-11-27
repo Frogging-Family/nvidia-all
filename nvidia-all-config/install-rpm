@@ -17,14 +17,14 @@ _rpm_install_dependencies() {
       sudo dnf install -y "kernel-devel-${_kver}"
     done
 
-    sudo dnf install -y kernel-headers dkms gcc gcc-c++ make bsdtar libarchive patchelf libXext-devel libglvnd-devel curl pciutils mokutil
+    sudo dnf install -y kernel-headers dkms gcc gcc-c++ make bsdtar libarchive patchelf libXext-devel libglvnd-devel curl pciutils
   elif [[ "${_NV_PKG_TARGET}" = "suse" ]]; then
     local _kver
     for _kver in "${_kernels[@]+"${_kernels[@]}"}"; do
       sudo zypper install -y "kernel-devel-${_kver}"
     done
 
-    sudo zypper install -y dkms gcc gcc-c++ make libarchive-tools patchelf libXext-devel libglvnd-devel curl pciutils mokutil
+    sudo zypper install -y dkms gcc gcc-c++ make libarchive-tools patchelf libXext-devel libglvnd-devel curl pciutils
   fi
 }
 
