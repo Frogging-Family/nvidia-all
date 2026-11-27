@@ -323,8 +323,11 @@ _build_metadata() {
   _NV_META[lib32-opencl-nvidia-tkg_desc]="NVIDIA OpenCL implementation (32-bit)"
   _NV_META[nvidia-settings-tkg_desc]="NVIDIA GPU configuration tool"
 
-  _deb_build_metadata
-  _rpm_build_metadata
+  if [[ "$PKG_FORMAT" == "deb" ]]; then
+    _deb_build_metadata
+  else
+    _rpm_build_metadata
+  fi
 }
 
 # package builders
