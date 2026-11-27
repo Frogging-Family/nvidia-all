@@ -176,17 +176,17 @@ _deb_postinst() {
 
   if [[ "${_mode}" == "dkms" ]]; then
     _tmpl_dkms_name="$(_staged_dkms_name "${_stagedir}")" \
-      _write_pkg_template "${_debdir}/DEBIAN/postinst" "deb/postinst.dkms.in"
+      _render_pkg_template "deb/postinst.dkms.in" > "${_debdir}/DEBIAN/postinst"
     chmod 755 "${_debdir}/DEBIAN/postinst"
     return 0
   fi
 
   if [[ "${_mode}" = "kmod" ]]; then
-    _write_pkg_template "${_debdir}/DEBIAN/postinst" "deb/postinst.kmod.in"
+    _render_pkg_template "deb/postinst.kmod.in" > "${_debdir}/DEBIAN/postinst"
   elif [[ "${_mode}" = "initramfs" ]]; then
-    _write_pkg_template "${_debdir}/DEBIAN/postinst" "deb/postinst.utils.in"
+    _render_pkg_template "deb/postinst.utils.in" > "${_debdir}/DEBIAN/postinst"
   else
-    _write_pkg_template "${_debdir}/DEBIAN/postinst" "deb/postinst.default.in"
+    _render_pkg_template "deb/postinst.default.in" > "${_debdir}/DEBIAN/postinst"
   fi
 
   chmod 755 "${_debdir}/DEBIAN/postinst"
@@ -197,9 +197,9 @@ _deb_prerm() {
 
   if [[ "${_mode}" = "dkms" ]]; then
     _tmpl_dkms_name="$(_staged_dkms_name "${_stagedir}")" \
-      _write_pkg_template "${_debdir}/DEBIAN/prerm" "deb/prerm.dkms.in"
+      _render_pkg_template "deb/prerm.dkms.in" > "${_debdir}/DEBIAN/prerm"
   elif [[ "${_mode}" = "kmod" ]]; then
-    _write_pkg_template "${_debdir}/DEBIAN/prerm" "deb/prerm.kmod.in"
+    _render_pkg_template "deb/prerm.kmod.in" > "${_debdir}/DEBIAN/prerm"
   else
     return 0
   fi
@@ -209,11 +209,11 @@ _deb_prerm() {
 
 _deb_postrm() {
   local _debdir="$1" _mode="${2:-}"
-  _write_pkg_template "${_debdir}/DEBIAN/postrm" "deb/postrm.in"
+  _render_pkg_template "deb/postrm.in" > "${_debdir}/DEBIAN/postrm"
   if [[ "${_mode}" == "kmod" ]]; then
-    _write_pkg_template "${_debdir}/DEBIAN/postrm" "deb/postrm.kmod.in"
+    _render_pkg_template "deb/postrm.kmod.in" > "${_debdir}/DEBIAN/postrm"
   elif [[ "${_mode}" == "dkms" || "${_mode}" == "initramfs" ]]; then
-    _append_pkg_template "${_debdir}/DEBIAN/postrm" "deb/postrm.initramfs.in"
+    _render_pkg_template "deb/postrm.initramfs.in" >> "${_debdir}/DEBIAN/postrm"
   fi
   chmod 755 "${_debdir}/DEBIAN/postrm"
 }
@@ -230,7 +230,7 @@ _deb_builder() {
   _tmpl_pkgname="${_pkgname}" \
     _tmpl_installed_size="$(du -sk "${_stagedir}" | cut -f1)" \
     _tmpl_description="${_NV_META[${_pkgname}_desc]:-NVIDIA driver package}" \
-    _write_pkg_template "${_debdir}/DEBIAN/control" "deb/control.in"
+    _render_pkg_template "deb/control.in" > "${_debdir}/DEBIAN/control"
   [[ -n "${_NV_META[${_pkgname}_depends_deb]:-}" ]] && echo "Depends: ${_NV_META[${_pkgname}_depends_deb]}" >> "${_debdir}/DEBIAN/control"
   [[ -n "${_NV_META[${_pkgname}_recommends_deb]:-}" ]] && echo "Recommends: ${_NV_META[${_pkgname}_recommends_deb]}" >> "${_debdir}/DEBIAN/control"
   [[ -n "${_NV_META[${_pkgname}_provides_deb]:-}" ]] && echo "Provides: ${_NV_META[${_pkgname}_provides_deb]}" >> "${_debdir}/DEBIAN/control"
@@ -251,12 +251,12 @@ _deb_builder() {
     _deb_postinst "${_debdir}" "${_mode}" "${_stagedir}"
     _deb_prerm "${_debdir}" "${_mode}" "${_stagedir}"
     if [[ "${_pkgname}" == nvidia-utils-tkg ]]; then
-      _write_pkg_template "${_debdir}/DEBIAN/prerm" "deb/prerm.services.in"
+      _render_pkg_template "deb/prerm.services.in" > "${_debdir}/DEBIAN/prerm"
       chmod 755 "${_debdir}/DEBIAN/prerm"
     fi
     _deb_postrm "${_debdir}" "${_mode}"
     if [[ "${_pkgname}" == nvidia-utils-tkg ]]; then
-      _append_pkg_template "${_debdir}/DEBIAN/postrm" "deb/postrm.services.in"
+      _render_pkg_template "deb/postrm.services.in" >> "${_debdir}/DEBIAN/postrm"
     fi
   fi
 

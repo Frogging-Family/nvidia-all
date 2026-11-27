@@ -172,7 +172,7 @@ _rpm_builder() {
   fi
 
   _tmpl_description="${_NV_META[${_pkgname}_desc]:-NVIDIA driver package}" \
-    _write_pkg_template "${_outdir}/${_pkgname}.spec" "rpm/spec-preamble.in"
+    _render_pkg_template "rpm/spec-preamble.in" > "${_outdir}/${_pkgname}.spec"
 
   _rpm_spec_field "${_outdir}/${_pkgname}.spec" Requires "${_NV_META[${_pkgname}_depends_rpm]:-}"
   _rpm_spec_field "${_outdir}/${_pkgname}.spec" Provides "${_NV_META[${_pkgname}_provides_rpm]:-}"
@@ -183,7 +183,7 @@ _rpm_builder() {
 
   _tmpl_description="${_NV_META[${_pkgname}_desc]:-NVIDIA driver package}" \
     _tmpl_stagedir="${_stagedir}" \
-    _append_pkg_template "${_outdir}/${_pkgname}.spec" "rpm/spec-install.in"
+    _render_pkg_template "rpm/spec-install.in" >> "${_outdir}/${_pkgname}.spec"
 
   # Install DKMS modules after old packages have removed theirs in %preun.
   # All other packages only need ldconfig + depmod
@@ -192,14 +192,14 @@ _rpm_builder() {
     _nv_dkms_name="$(_staged_dkms_name "${_stagedir}")"
     _tmpl_dkms_name="${_nv_dkms_name}" \
       _tmpl_dracutopts="${_dracutopts}" \
-      _append_pkg_template "${_outdir}/${_pkgname}.spec" "rpm/dkms.in"
+      _render_pkg_template "rpm/dkms.in" >> "${_outdir}/${_pkgname}.spec"
   elif [[ "${_pkgname}" == nvidia-tkg || "${_pkgname}" == nvidia-open-tkg ]]; then
     _tmpl_dracutopts="${_dracutopts}" \
-      _append_pkg_template "${_outdir}/${_pkgname}.spec" "rpm/kmod.in"
+      _render_pkg_template "rpm/kmod.in" >> "${_outdir}/${_pkgname}.spec"
   elif [[ "${_pkgname}" == nvidia-utils-tkg ]]; then
-    _append_pkg_template "${_outdir}/${_pkgname}.spec" "rpm/utils.in"
+    _render_pkg_template "rpm/utils.in" >> "${_outdir}/${_pkgname}.spec"
   elif [[ "${_pkgname}" != *flatpak-nvidia-tkg ]]; then
-    _append_pkg_template "${_outdir}/${_pkgname}.spec" "rpm/default.in"
+    _render_pkg_template "rpm/default.in" >> "${_outdir}/${_pkgname}.spec"
   fi
 
   printf '%s\n' '%files' >> "${_outdir}/${_pkgname}.spec"

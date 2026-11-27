@@ -397,16 +397,6 @@ _render_pkg_template() {
   printf '%s\n' "${_content}"
 }
 
-_write_pkg_template() {
-  local _dest="$1" _template="$2"
-  _render_pkg_template "${_template}" > "${_dest}"
-}
-
-_append_pkg_template() {
-  local _dest="$1" _template="$2"
-  _render_pkg_template "${_template}" >> "${_dest}"
-}
-
 # Verify every selected kernel before reporting a completed DKMS installation.
 _verify_dkms_install() {
   local _verify_kernels="${_package_kernels:-}" _build _kernel _status
