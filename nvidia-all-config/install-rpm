@@ -295,9 +295,9 @@ _rpm_install_packages() {
     fi
     _services_marker="/run/nvidia-all/services-${pkgver}.complete"
     sudo rm -f -- "${_services_marker}"
-    _run_package_install "${_rpm_install_cmd[@]}"
+    "${_rpm_install_cmd[@]}"
     if (( ${#_rpm_reinstall_cmd[@]} )); then
-      _run_package_install "${_rpm_reinstall_cmd[@]}"
+      "${_rpm_reinstall_cmd[@]}"
     fi
     # RPM may report scriptlet failures without failing the transaction.
     if [[ "${_dkms:-false}" == "true" ]]; then

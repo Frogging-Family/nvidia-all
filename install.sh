@@ -27,13 +27,6 @@ plain() {
  echo -e "$1" >&2
 }
 
-# Keep package transaction output visible and preserve failures from the command or tee.
-_run_package_install() (
-  set -o pipefail
-  mkdir -p "${_where}/logs"
-  "$@" |& tee -a "${_where}/logs/install.log.txt"
-)
-
 source "${_where}/nvidia-all-config/prepare"
 
 _detect_distro

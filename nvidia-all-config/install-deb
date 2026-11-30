@@ -303,7 +303,7 @@ _deb_install_packages() {
     done
 
     _deb_install_cmd=(sudo apt-get install -y --allow-downgrades --reinstall "${_pkg_install_files[@]}")
-    DEBIAN_FRONTEND=noninteractive _run_package_install "${_deb_install_cmd[@]}"
+    "${_deb_install_cmd[@]}"
     if [[ "${_dkms:-false}" == true ]]; then
       _verify_dkms_install
     fi
