@@ -504,6 +504,9 @@ _detect_open_modules() {
   while IFS= read -r _line; do
     [[ "${_line}" =~ (10de:[0-9a-fA-F]+) ]] || continue
     if grep -qiF "${BASH_REMATCH[1]}" "${_noopen_pciids}"; then
+      if (( ${_driver_version%%.*} >= 590 )); then
+        _die "NVIDIA GPU ${BASH_REMATCH[1]} requires an older driver. Select a compatible driver from the 580 series or earlier."
+      fi
       _open_source_modules="false"
       return 0
     fi
@@ -589,19 +592,12 @@ _set_open_modules() {
     fi
 
     if [[ -z "${_open_source_modules:-}" ]]; then
-      msg2 "Open source kernel modules available for driver version ${_driver_version}."
-      plain " ======================================================================="
-      plain ""
-      plain " RECOMMENDED for Turing (GTX 16xx / RTX 20xx) and newer."
-      plain " NO SUPPORT FOR OLDER HARDWARE, unlike the proprietary driver package."
-      plain ""
-      plain " ======================================================================="
-      msg2 "Do you want to use the proprietary driver to have support for older hardware?"
-      local _prop_text=("No (recommended)" "Yes")
-      local _prop_vals=("true" "false")
+      msg2 "Which NVIDIA kernel modules do you want to use?"
+      local _module_text=("Open (recommended for Turing and newer)" "Proprietary")
+      local _module_vals=("true" "false")
       _default_index="0"
-      _prompt_from_array "${_prop_text[@]}"
-      _open_source_modules="${_prop_vals[${_selected_index}]}"
+      _prompt_from_array "${_module_text[@]}"
+      _open_source_modules="${_module_vals[${_selected_index}]}"
     fi
   else
     if [[ "${_open_source_modules:-}" = "true" ]] || _driver_supports_open_modules "${_driver_version}"; then
@@ -616,19 +612,6 @@ _set_open_modules() {
     echo "_open_source_modules='${_open_source_modules}'"
     echo "_srcbase='${_srcbase:-}'"
   } >> "${_FROGMINER_TARGET:-${_where}/BIG_UGLY_FROGMINER}"
-}
-
-_validate_open_modules() {
-  if [[ "${_open_source_modules:-}" != "false" ]]; then
-    return 0
-  fi
-
-  if (( ${_driver_version%%.*} < 590 )); then
-    return 0
-  fi
-
-  echo "[ERROR] _validate_open_modules: driver ${_driver_version} with proprietary modules is unsupported for noopen hardware" >> "${_where}/logs/prepare.log.txt"
-  _die "Aborting due to unsupported proprietary module selection."
 }
 
 # Check installed version is newer
@@ -767,7 +750,6 @@ _nv_initscript() {
   _set_driver_version
   _set_dkms
   _set_open_modules
-  _validate_open_modules
   _check_only_update
   _set_source_name
   _prompt_nvidia_options
