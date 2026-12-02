@@ -341,7 +341,7 @@ _detect_distro() {
       _NV_DISTRO_FAMILY="fedora"
     elif [[ "${_id}" =~ ^(suse|opensuse(-.*)?)$ ]]; then
       _NV_DISTRO_FAMILY="suse"
-    elif [[ "${_id}" == "arch" ]]; then
+    elif [[ "${_id}" =~ ^(arch|artix)$ ]]; then
       _NV_DISTRO_FAMILY="arch"
     else
       continue
