@@ -1,0 +1,94 @@
+From 178c3c02c154d832337ac3c812df934b7ef4bce4 Mon Sep 17 00:00:00 2001
+From: hotline1337 <denuvo at tuta dot io>
+Date: Wed, 9 Dec 2026 23:45:50 +0100
+Subject: [PATCH] fix(rmapi): insert DMA mapping before DevMemoryTable entry
+
+In intermapRegisterDmaMapping(), devMemoryTableNode is inserted into
+pDevice->DevMemoryTable only when pVirtualMemory->pDmaMappingList is
+NULL, yet the error path of the subsequent btreeInsert() into
+pDmaMappingList unlinked devMemoryTableNode unconditionally.
+
+Because an overlapping mapping insert fails only when mappings already
+exist, this removed a VirtualMemory with live mappings from
+DevMemoryTable. When its last mapping was later deleted in
+intermapDelDmaMapping(), calling btreeUnlink() on the already detached
+node followed stale tree pointers, causing either a NULL pointer
+dereference (NODE::parent) or a cycle in DevMemoryTable that hung
+subsequent traversals under the RM API lock.
+
+Record whether pDmaMappingList was initially empty and insert pNode into
+pDmaMappingList first, so a failed mapping insert never modifies
+DevMemoryTable. Insert devMemoryTableNode into DevMemoryTable only
+afterwards for the first mapping, unlinking and freeing pNode on failure
+instead of returning early and leaking pNode.
+
+Based on the fix proposed in NVIDIA/open-gpu-kernel-modules#1542.
+
+Link: https://github.com/NVIDIA/open-gpu-kernel-modules/pull/1542
+Based-on-patch-by: Bruno Magalh <brunom@tuta.io>
+Signed-off-by: hotline1337 <denuvo at tuta dot io>
+---
+ src/nvidia/src/kernel/rmapi/mapping_list.c | 28 +++++++++++++++-------
+ 1 file changed, 19 insertions(+), 9 deletions(-)
+
+diff --git a/src/nvidia/src/kernel/rmapi/mapping_list.c b/src/nvidia/src/kernel/rmapi/mapping_list.c
+index 5ff66eb..21ebb5c 100644
+--- a/src/nvidia/src/kernel/rmapi/mapping_list.c
++++ b/src/nvidia/src/kernel/rmapi/mapping_list.c
+@@ -175,6 +175,7 @@ intermapRegisterDmaMapping
+     NV_STATUS             rmStatus = NV_OK;
+     PNODE                 pNode;
+     NvU64 alignment = 0;
++    NvBool                bFirstMapping;
+ 
+     //
+     // OS46_FLAGS_DMA_UNICAST_REUSE_ALLOC asked for one more mapping of a VA that
+@@ -248,14 +249,7 @@ intermapRegisterDmaMapping
+                                   alignment) - 1;
+     pNode->Data     = pDmaMapping;
+ 
+-    if (pVirtualMemory->pDmaMappingList == NULL)
+-    {
+-        pVirtualMemory->devMemoryTableNode.keyStart = RES_GET_HANDLE(pVirtualMemory);
+-        pVirtualMemory->devMemoryTableNode.keyEnd = RES_GET_HANDLE(pVirtualMemory);
+-        pVirtualMemory->devMemoryTableNode.Data = pVirtualMemory;
+-
+-        NV_ASSERT_OK_OR_RETURN(btreeInsert(&pVirtualMemory->devMemoryTableNode, &pDevice->DevMemoryTable));
+-    }
++    bFirstMapping = (pVirtualMemory->pDmaMappingList == NULL);
+ 
+     // register the 'dmaOffset' list itself
+     rmStatus = btreeInsert(pNode, &pVirtualMemory->pDmaMappingList);
+@@ -265,12 +259,28 @@ intermapRegisterDmaMapping
+                   "Failed to insert new mapping node for range 0x%llX-0x%llX!\n",
+                   pNode->keyStart, pNode->keyEnd);
+         DBG_BREAKPOINT();
+-        btreeUnlink(&pVirtualMemory->devMemoryTableNode, &pDevice->DevMemoryTable);
+         portMemFree(pNode);
+         return rmStatus;
+     }
+ 
++    if (bFirstMapping)
++    {
++        pVirtualMemory->devMemoryTableNode.keyStart = RES_GET_HANDLE(pVirtualMemory);
++        pVirtualMemory->devMemoryTableNode.keyEnd = RES_GET_HANDLE(pVirtualMemory);
++        pVirtualMemory->devMemoryTableNode.Data = pVirtualMemory;
++
++        NV_ASSERT_OK_OR_GOTO(rmStatus,
++            btreeInsert(&pVirtualMemory->devMemoryTableNode,
++                &pDevice->DevMemoryTable),
++            failed);
++    }
++
+     return NV_OK;
++
++failed:
++    NV_ASSERT_OK(btreeUnlink(pNode, &pVirtualMemory->pDmaMappingList));
++    portMemFree(pNode);
++    return rmStatus;
+ }
+ 
+ NV_STATUS
+-- 
+2.56.1
+

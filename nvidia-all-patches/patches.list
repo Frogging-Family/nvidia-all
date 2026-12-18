@@ -54,6 +54,10 @@ open     all/0001-fix-dsc-correct-RC-parameter-tables-to-match-VESA-DS.patch    
 open     all/0002-fix-dsc-use-bits_per_component-for-flatnessDetThresh.patch           -        -           595          595.9999     1      .              _dsc_dp_fix
 open     all/0003-fix-dp-add-Bigscreen-Beyond-VR-headset-to-WAR-databa.patch           -        -           595          -            1      .              _dsc_dp_fix
 
+# Preserve active DMA mappings on registration failures
+open     all/fix-rmapi-dma-mapping-cleanup.patch                                       -        -           620.70.06    620.85.02    1      .
+open     all/fix-rmapi-dma-mapping-cleanup.patch                                       -        -           621.73.03    621.73.04    1      .
+
 
 # ══════════════════════════════════════════════════════════════════════════════
 # LEGACY 396 / 410–440 / 450–460
