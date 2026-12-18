@@ -56,7 +56,7 @@ open     all/0003-fix-dp-add-Bigscreen-Beyond-VR-headset-to-WAR-databa.patch    
 
 # Preserve active DMA mappings on registration failures
 open     all/fix-rmapi-dma-mapping-cleanup.patch                                       -        -           620.70.06    620.85.02    1      .
-open     all/fix-rmapi-dma-mapping-cleanup.patch                                       -        -           621.73.03    621.73.04    1      .
+open     all/fix-rmapi-dma-mapping-cleanup.patch                                       -        -           621.73.03    621.73.07    1      .
 
 
 # ══════════════════════════════════════════════════════════════════════════════
