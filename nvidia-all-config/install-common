@@ -331,6 +331,7 @@ _install_utils() {
   install -Dm644 "${_where}/nvidia-all-config/system/nvidia.rules" "${pkgdir}/usr/lib/udev/rules.d/60-nvidia.rules"
   # nvidia-modprobe
   install -Dm644 "${_where}/nvidia-all-config/system/nvidia-utils.conf" "${pkgdir}/usr/lib/modprobe.d/nvidia-utils.conf"
+  install -Dm644 "${_where}/nvidia-all-config/system/nvidia-dracut.conf" "${pkgdir}/usr/lib/dracut/dracut.conf.d/nvidia-all.conf"
 
   # Configure video memory preservation
   if (( ${pkgver%%.*} >= 595 )) && (( $(vercmp "$pkgver" 615.78.08) < 0 )); then
