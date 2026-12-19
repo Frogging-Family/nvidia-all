@@ -474,6 +474,19 @@ _install_lib32_utils() {
       install -Dm755 "$(_latest_matching_file 'libnvidia-egl-xcb.so.*')" "${pkgdir}/usr/lib32/$(basename "$(_latest_matching_file 'libnvidia-egl-xcb.so.*')")"
   fi
 
+  # External EGL packages provides only /usr/lib; add the /usr/lib32/ libs here
+  local _egl_file _egl_lib
+  if ! _sys_pkg_all && [[ "${_eglwayland:-external}" = "external" ]]; then
+    for _egl_lib in libnvidia-egl-wayland libnvidia-egl-wayland2; do
+      _egl_file=$(_latest_matching_file "${_egl_lib}.so.*")
+      [[ -n "${_egl_file}" ]] && install -Dm755 "${_egl_file}" "${pkgdir}/usr/lib32/${_egl_file##*/}"
+    done
+  fi
+  if ! _sys_pkg_all && [[ "${_eglgbm:-external}" = "external" ]]; then
+    _egl_file=$(_latest_matching_file 'libnvidia-egl-gbm.so.*')
+    [[ -n "${_egl_file}" ]] && install -Dm755 "${_egl_file}" "${pkgdir}/usr/lib32/${_egl_file##*/}"
+  fi
+
   # VDPAU
   install -D -m755 "libvdpau_nvidia.so.${pkgver}" "${pkgdir}/usr/lib32/vdpau/libvdpau_nvidia.so.${pkgver}"
 
@@ -549,7 +562,7 @@ _install_egl_wayland() {
   fi
 
   # gbm: use distro packages on Debian/Ubuntu/Fedora; bundle on Arch/SUSE/others.
-  if ! _sys_pkg_all; then
+  if ! _sys_pkg_all && [[ "${_eglgbm:-external}" = "true" ]]; then
     local _eglgver
     _eglgver=$(_eglw_so_ver "libnvidia-egl-gbm.so.*.*.*")
     if [[ -n "${_eglgver:-}" ]] && [[ -e "libnvidia-egl-gbm.so.${_eglgver}" ]]; then
@@ -585,7 +598,7 @@ _install_lib32_egl_wayland() {
     fi
   fi
 
-  if ! _sys_pkg_all; then
+  if ! _sys_pkg_all && [[ "${_eglgbm:-external}" = "true" ]]; then
     local _eglgver
     _eglgver=$(_eglw_so_ver "libnvidia-egl-gbm.so.*.*.*")
     if [[ -n "${_eglgver:-}" ]] && [[ -e "libnvidia-egl-gbm.so.${_eglgver}" ]]; then
