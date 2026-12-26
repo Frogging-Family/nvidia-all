@@ -325,6 +325,10 @@ _install_utils() {
 
   # Distro-specific files must be installed in /usr/share/X11/xorg.conf.d
   install -Dm644 "${_where}/nvidia-all-config/system/nvidia-drm-outputclass.conf" "${pkgdir}/usr/share/X11/xorg.conf.d/10-nvidia-drm-outputclass.conf"
+  # Xorg video ABI 28 workaround from https://github.com/CachyOS/CachyOS-PKGBUILDS/pull/2301
+  if [[ "${pkgver%%.*}" = "580" ]]; then
+    install -Dm644 "${_where}/nvidia-all-config/system/nvidia-ignore-abi.conf" "${pkgdir}/usr/share/X11/xorg.conf.d/20-nvidia-ignore-abi.conf"
+  fi
 
   # nvidia -sysusers, -udev
   install -Dm644 "${_where}/nvidia-all-config/system/nvidia-utils.sysusers" "${pkgdir}/usr/lib/sysusers.d/nvidia-utils.conf"
